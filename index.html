@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Səxavət Həsənov">
+<title>Əmək haqqı kalkulyatoru</title>
+<meta name="description" content="Azərbaycanda 2026-cı il dərəcələri ilə maaş, əmək haqqı cədvəli, məzuniyyət, xəstəlik vərəqəsi, ezamiyyət, işdən çıxma, ƏDV, sadələşdirilmiş vergi və avtomobil gömrüyü hesablayıcısı.">
+<meta name="theme-color" content="#ffe600">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: exact, calm, trustworthy — an accountant's tool.
+   IDEA: a payslip (əmək haqqı cədvəli) where the gross splits into what you keep and what goes to funds.
+   PICTURE: the large net figure plus one split bar of the gross; the payslip table under it.
+   COLOUR+TYPE: white, black, concrete #d8d8d4 planes, safety yellow #ffe600 on the result only; Hanken Grotesk.
+   LAYOUT: modest title, tabs, inputs left / result right, stacked below 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ee);--mut:light-dark(#5c5c58,#a9a9a2);--pl:light-dark(#d8d8d4,#2c2c2a);--pl2:light-dark(#efefeb,#232322);--yel:#ffe600;--ln:light-dark(#c9c9c4,#3a3a37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:600;font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-weight:600;font-size:21px;margin:0 0 10px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding-bottom:0}
+.top p{margin:8px 0 0;color:var(--mut)}
+.tabs{display:grid;gap:10px;margin-top:22px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp>span{font-size:13px;font-weight:600;color:var(--mut);width:100%;margin-bottom:2px}
+.tabs a{display:inline-flex;align-items:center;padding:8px 16px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-radius:999px;border:2px solid var(--ln)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.law{font-size:13px;color:var(--mut);margin:0;border-left:3px solid var(--yel);padding-left:10px}
+select.sel{font:600 17px "Hanken Grotesk",sans-serif;min-height:52px;padding:0 12px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+select.sel:focus{outline:none;border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{background:var(--pl2);border-radius:12px;padding:14px 16px;font-size:14px;margin:0}
+.warn{background:light-dark(#fff4d6,#3a3214);border-radius:12px;padding:12px 16px;font-size:14px;margin:0}
+.warn:empty{display:none}
+.tabs a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+</style>
+<div class="prhead" aria-hidden="true"><b>Hesablama arayışı</b> · <span id="prView"></span><br>Tarix: <span id="prDate"></span> · Hazırladı: ______________________</div>
+<header class="band top"><div class="wrap">
+  <h1>Əmək haqqı və vergi kalkulyatoru</h1>
+  <p>Azərbaycan · 1 yanvar 2026-cı ildən qüvvədə olan dərəcələr</p>
+  <nav class="tabs" aria-label="Kalkulyatorlar">
+    <div class="grp"><span>Əmək haqqı</span>
+      <a href="#maas" data-v="maas">Maaş</a>
+      <a href="#cedvel" data-v="cedvel">Əmək haqqı cədvəli</a>
+      <a href="#mezuniyyet" data-v="mezuniyyet">Məzuniyyət</a>
+      <a href="#xestelik" data-v="xestelik">Xəstəlik vərəqəsi</a>
+      <a href="#ezamiyyet" data-v="ezamiyyet">Ezamiyyət</a>
+      <a href="#iscixma" data-v="iscixma">İşdən çıxma</a>
+    </div>
+    <div class="grp"><span>Vergilər</span>
+      <a href="#edv" data-v="edv">ƏDV</a>
+      <a href="#sadelesdirilmis" data-v="sadelesdirilmis">Sadələşdirilmiş vergi</a>
+      <a href="#avto" data-v="avto">Avtomobil gömrüyü</a>
+    </div>
+  </nav>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--pl2);border-radius:14px;padding:20px;display:grid;gap:16px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+input[type=number]{font:600 22px "Hanken Grotesk",sans-serif;padding:10px 14px;min-height:52px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input[type=number]:focus{outline:none;border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{font:600 15px "Hanken Grotesk",sans-serif;min-height:46px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:6px 8px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.chk input:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
+.hint{font-size:13px;color:var(--mut);font-weight:400;margin:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:#111}
+.res{display:grid;gap:18px}
+.xtra{border:0;border-top:1px solid var(--ln);margin:0;padding:14px 0 0;display:grid;gap:12px}
+.xtra legend{font-weight:700;font-size:15px;padding:0 0 4px}
+.xr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pc{display:flex;align-items:center;gap:6px;font-weight:600;flex:none}
+.pc input[type=number]{width:78px;min-height:44px;font-size:17px;padding:6px 10px}
+label.f.sm input{font-size:18px;min-height:46px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.row input[type=text]{font:500 16px "Hanken Grotesk",sans-serif;min-height:44px;padding:6px 10px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);grid-column:1/3}
+.row input[type=number]{font-size:17px;min-height:44px;padding:6px 10px}
+.row .del{grid-column:3;grid-row:1}
+.row .opts{grid-column:1/4;display:flex;gap:8px;flex-wrap:wrap}
+.row .seg{grid-template-columns:1fr 1fr;flex:none;width:96px}
+.row .seg button{min-height:44px}
+.row select{font:500 15px "Hanken Grotesk",sans-serif;min-height:44px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;flex:1;min-width:0}
+.row input:focus,.row select:focus{outline:none;border-color:var(--ink)}
+.del,.add{font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.del{width:44px;font-size:20px;line-height:1}
+.add{padding:0 16px;justify-self:start}
+.del:focus-visible,.add:focus-visible,.row select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hero{background:var(--yel);color:#111;border-radius:14px;padding:20px 22px}
+.hero small{display:block;font-weight:600;font-size:15px}
+.hero b{display:block;font-size:clamp(40px,7vw,60px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.hero span{font-size:15px}
+.split{display:flex;height:30px;border-radius:6px;overflow:hidden;background:var(--pl)}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend em{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;font-style:normal}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+td:last-child,th:last-child{text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600}
+tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+td .f{display:block;font-size:12.5px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cards div{background:var(--pl2);border-radius:12px;padding:14px 16px}
+.cards small{display:block;color:var(--mut);font-size:13px}
+.cards b{font-size:22px}
+.view[hidden]{display:none}
+.cv{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.cvtop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.4fr);gap:14px;align-items:end}
+@media(max-width:760px){.cvtop{grid-template-columns:minmax(0,1fr)}}
+.cvtop input[type=text]{font:600 18px "Hanken Grotesk",sans-serif;padding:10px 14px;min-height:52px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.erow{position:relative;display:grid;grid-template-columns:28px minmax(0,2fr) repeat(4,minmax(0,1fr)) auto 44px;gap:8px;align-items:end;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.erow .no{font-weight:700;align-self:center;color:var(--mut)}
+.erow label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.erow input[type=text],.erow input[type=number]{font:500 16px "Hanken Grotesk",sans-serif;min-height:44px;padding:6px 10px;border:2px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.erow input:focus{outline:none;border-color:var(--ink)}
+.erow .mn{display:flex;gap:6px;align-items:center;font-size:13px;min-height:44px}
+@media(max-width:860px){.erow{grid-template-columns:repeat(2,minmax(0,1fr))}.erow .no{display:none}.erow .nm{grid-column:1/-1;padding-right:52px}.erow .mn{grid-column:1/-1}.erow .del{position:absolute;top:10px;right:10px}}
+#empRows{display:grid;gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.cards.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table.wide{min-width:900px;font-size:14px}
+table.wide th,table.wide td{text-align:right;white-space:nowrap}
+table.wide th:nth-child(-n+2),table.wide td:nth-child(-n+2){text-align:left}
+table.wide td:nth-child(2){white-space:normal;min-width:140px}
+.prbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:28px}
+.prhead{display:none}
+@media print{
+  #v-cedvel .form,#v-cedvel .acts{display:none!important}
+  table.wide{min-width:0;font-size:10px}.scroll{overflow:visible}
+  @page{margin:14mm}
+  body{background:#fff;color:#000;font-size:12px}
+  .tabs,.prbar,.bar,.foot,.hint,.add,.del,.top p{display:none!important}
+  .top h1{font-size:20px}.band{padding:8px 0}
+  .prhead{display:block;font-size:12px;border-bottom:1px solid #000;padding-bottom:6px;margin-bottom:6px}
+  .grid{grid-template-columns:1fr 1fr;gap:16px}
+  .form,.cards div,.note{background:#fff!important;border:1px solid #bbb}
+  .hero{background:#fff!important;border:2px solid #000}
+  .hero b{font-size:28px}
+  input,select{border:1px solid #999!important;min-height:0!important;font-size:13px!important;padding:2px 6px!important}
+  .seg button[aria-pressed=false]{display:none}
+  .seg{border:0;display:block}.seg button{background:#fff!important;color:#000!important;padding:0;min-height:0;text-align:left}
+  .law{border-left-color:#000}
+}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--yel);color:#111;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom));font-weight:600;box-shadow:0 -6px 20px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .2s}
+.bar b{font-size:24px;white-space:nowrap}
+.bar.on{transform:none}
+.bar:not(.on){box-shadow:none;visibility:hidden}
+@media(min-width:761px){.bar{display:none}}
+</style>
+<main class="band"><div class="wrap">
+
+<section class="view" id="v-maas" aria-labelledby="t-maas">
+  <h2 id="t-maas" hidden>Maaş</h2>
+  <div class="grid">
+    <div class="form">
+      <div>
+        <div class="seg" role="group" aria-label="Nəyi bilirsiniz">
+          <button type="button" data-dir="g">Hesablanmış maaşdan</button>
+          <button type="button" data-dir="n">Əlinizə çatandan</button>
+        </div>
+      </div>
+      <label class="f"><span id="amtLbl">Hesablanmış (gross) maaş, ₼</span>
+        <input type="number" id="amt" inputmode="decimal" min="0" step="0.01" value="1000">
+      </label>
+      <div>
+        <div class="seg" role="group" aria-label="Sektor">
+          <button type="button" data-sec="p">Özəl, qeyri-neft</button>
+          <button type="button" data-sec="s">Dövlət və neft-qaz</button>
+        </div>
+        <p class="hint" style="margin-top:6px">Sektor gəlir vergisini, sosial və tibbi sığortanı dəyişir.</p>
+      </div>
+      <p class="law">Əsas: Vergi Məcəlləsi 101.1, 102.1.6; "Sosial sığorta haqqında", "İşsizlikdən sığorta haqqında", "Tibbi sığorta haqqında" qanunlar (2026 redaksiyası).</p>
+      <label class="chk"><input type="checkbox" id="main" checked><span>Əsas iş yeridir<br><span class="hint">2500 ₼-dək maaşın 200 ₼-u gəlir vergisindən azaddır (yalnız əsas iş yerində).</span></span></label>
+      <fieldset class="xtra">
+        <legend>Əlavə tutulmalar</legend>
+        <div class="xr"><label class="chk"><input type="checkbox" id="hk"><span>Həmkarlar ittifaqı üzvlük haqqı</span></label><span class="pc"><input type="number" id="hkP" inputmode="decimal" min="0" step="0.1" value="1" aria-label="Həmkarlar ittifaqı faizi">%</span></div>
+        <div class="xr"><label class="chk"><input type="checkbox" id="pt"><span>Partiya üzvlük haqqı</span></label><span class="pc"><input type="number" id="ptP" inputmode="decimal" min="0" step="0.1" value="1" aria-label="Partiya üzvlük haqqı faizi">%</span></div>
+        <div id="rows"></div>
+        <button type="button" class="add" id="addRow">+ Tutulma əlavə et</button>
+        <p class="hint">Həmkarlar və partiya haqları hesablanmış maaşdan götürülür. Öz tutulmalarınız üçün faizin hansı məbləğdən götürüləcəyini seçin. Bu tutulmalar vergi bazasını dəyişmir, yalnız əlinizə çatanı azaldır.</p>
+      </fieldset>
+    </div>
+
+    <div class="res">
+      <div class="hero" aria-live="polite">
+        <small id="heroLbl">Əlinizə çatan</small>
+        <b class="num" id="heroVal">0,00 ₼</b>
+        <span id="heroSub"></span>
+      </div>
+      <div>
+        <div class="split" id="split" aria-hidden="true"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <table>
+        <thead><tr><th>İşçinin maaşından tutulur</th><th>Məbləğ</th></tr></thead>
+        <tbody id="tEmp"></tbody>
+      </table>
+      <table>
+        <thead><tr><th>İşəgötürən əlavə ödəyir</th><th>Məbləğ</th></tr></thead>
+        <tbody id="tEr"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-edv" hidden>
+  <div class="grid">
+    <div class="form">
+      <div class="seg" role="group" aria-label="ƏDV əməliyyatı" style="grid-template-columns:1fr 1fr 1fr">
+        <button type="button" data-vat="add">Üstünə gəl</button>
+        <button type="button" data-vat="out">İçindən ayır</button>
+        <button type="button" data-vat="iase">İaşə (POS)</button>
+      </div>
+      <div id="vatSimple">
+        <label class="f"><span id="vatLbl">ƏDV-siz məbləğ, ₼</span>
+          <input type="number" id="vamt" inputmode="decimal" min="0" step="0.01" value="1000">
+        </label>
+        <p class="hint" style="margin-top:8px">ƏDV dərəcəsi 18%. İçindən ayırmaq: məbləğ × 18 / 118.</p>
+      </div>
+      <div id="vatIase" hidden style="display:grid;gap:14px">
+        <label class="f">Nağd dövriyyə (ƏDV-siz), ₼<input type="number" id="viC" inputmode="decimal" min="0" step="0.01" value="10000"></label>
+        <label class="f">POS-terminal ilə nağdsız dövriyyə (ƏDV-siz), ₼<input type="number" id="viP" inputmode="decimal" min="0" step="0.01" value="40000"></label>
+        <label class="f">Əvəzləşdirilən ƏDV (alışlar üzrə), ₼<input type="number" id="viIn" inputmode="decimal" min="0" step="0.01" value="3000"></label>
+        <p class="hint">2026-cı il yanvarın 1-dən 3 il müddətinə ƏDV ödəyicisi olan ictimai iaşə müəssisələrində POS-terminal ilə nağdsız dövriyyənin 50%-i ƏDV-yə cəlb edilən dövriyyədən çıxılır.</p>
+      </div>
+      <p class="law">Əsas: Vergi Məcəlləsi 175 (ƏDV dərəcəsi 18%); iaşə üzrə POS güzəşti — 2026-cı il dəyişiklikləri (DVX, taxes.gov.az/az/post/4506).</p>
+    </div>
+    <div class="res">
+      <div class="hero" aria-live="polite"><small id="vatHeroLbl">ƏDV məbləği</small><b class="num" id="vatVal">0,00 ₼</b><span id="vatSub"></span></div>
+      <div class="cards">
+        <div><small id="vc1l">ƏDV-siz</small><b class="num" id="vatNet"></b></div>
+        <div><small id="vc2l">ƏDV daxil</small><b class="num" id="vatGross"></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-cedvel" hidden>
+  <div class="cv">
+    <div class="form">
+      <div class="cvtop">
+        <label class="f">Ay<input type="text" id="cvMonth" placeholder="məs. Dekabr 2026" value=""></label>
+        <label class="f">Ayın iş günləri (norma)<input type="number" id="cvNorm" inputmode="numeric" min="1" step="1" value="22"></label>
+        <div><span class="lbl">Sektor</span>
+          <div class="seg" role="group" aria-label="Sektor">
+            <button type="button" data-sec="p">Özəl, qeyri-neft</button>
+            <button type="button" data-sec="s">Dövlət, neft-qaz</button>
+          </div>
+        </div>
+      </div>
+      <div id="empRows"></div>
+      <div class="acts">
+        <button type="button" class="add" id="addEmp">+ İşçi əlavə et</button>
+        <button type="button" class="add" id="cpEmp">Cədvəli kopyala (Excel üçün)</button>
+        <button type="button" class="add" id="csvEmp">CSV faylı yüklə</button>
+        <span class="hint" id="cvMsg" aria-live="polite"></span>
+      </div>
+      <p class="hint">Hesablanmış = vəzifə maaşı × işlənmiş gün ÷ norma + əlavə ödəniş. Vergi və haqlar "Maaş" bölməsindəki 2026 dərəcələri ilə hesablanır. "Kopyala" düyməsindən sonra Excel-də boş xanaya yapışdırın.</p>
+    </div>
+    <div class="hero" aria-live="polite"><small>İşçilərə ödəniləcək cəmi</small><b class="num" id="cvVal">0,00 ₼</b><span id="cvSub"></span></div>
+    <div class="cards c4">
+      <div><small>Gəlir vergisi (büdcəyə)</small><b class="num" id="cvGV"></b></div>
+      <div><small>Sosial sığorta (işçi + işəgötürən)</small><b class="num" id="cvDS"></b></div>
+      <div><small>İşsizlikdən sığorta (cəmi)</small><b class="num" id="cvIS"></b></div>
+      <div><small>Tibbi sığorta (cəmi)</small><b class="num" id="cvTS"></b></div>
+    </div>
+    <div class="scroll"><table class="wide" id="cvTable"></table></div>
+  </div>
+</section>
+
+<section class="view" id="v-mezuniyyet" hidden>
+  <div class="grid">
+    <div class="form">
+      <label class="f">Son 12 ayda hesablanmış əmək haqqı, cəmi ₼
+        <input type="number" id="m12" inputmode="decimal" min="0" step="0.01" value="12000">
+      </label>
+      <label class="f">Məzuniyyət günlərinin sayı (təqvim günü)
+        <input type="number" id="mdays" inputmode="numeric" min="0" step="1" value="21">
+      </label>
+      <p class="law">Əsas: Əmək Məcəlləsi 177-ci maddə (orta əmək haqqının hesablanması).</p>
+      <p class="hint">Orta gündəlik əmək haqqı = 12 ayın cəmi ÷ 12 ÷ 30,4. Məzuniyyət pulundan da maaş kimi vergi və haqlar tutulur. Mükafat və birdəfəlik ödənişlərin hesaba daxil edilib-edilməməsini mühasibinizlə yoxlayın.</p>
+    </div>
+    <div class="res">
+      <div class="hero" aria-live="polite"><small>Hesablanmış məzuniyyət pulu</small><b class="num" id="mVal">0,00 ₼</b><span id="mSub"></span></div>
+      <div class="cards">
+        <div><small>Orta aylıq</small><b class="num" id="mAvgM"></b></div>
+        <div><small>Orta gündəlik</small><b class="num" id="mAvgD"></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-xestelik" hidden>
+  <div class="grid">
+    <div class="form">
+      <label class="f">Son 4 rübdə ümumi qazanc (ÜQM), ₼
+        <input type="number" id="xQ" inputmode="decimal" min="0" step="0.01" value="18000">
+      </label>
+      <p class="hint" style="margin-top:-8px">Xəstələndiyi aydan əvvəlki ardıcıl 4 rüb (12 ay) üzrə hesablanmış əmək haqqı.</p>
+      <div class="two">
+        <label class="f">4 rübün təqvim günləri<input type="number" id="xUTG" inputmode="numeric" min="1" step="1" value="365"></label>
+        <label class="f">Çıxılan günlər<input type="number" id="xCTG" inputmode="numeric" min="0" step="1" value="0"></label>
+      </div>
+      <p class="hint" style="margin-top:-8px">Çıxılan günlər: əvvəlki xəstəlik vərəqələri, hamiləlik-doğuşa görə və qismən ödənişli sosial məzuniyyət günləri.</p>
+      <label class="f">Xəstəlik günləri (təqvim günü)
+        <input type="number" id="xD" inputmode="numeric" min="0" step="1" value="10">
+      </label>
+      <input type="hidden" id="xMP" value="320">
+      <label class="chk"><input type="checkbox" id="xStaj" checked><span>Sosial sığorta stajı ən azı 6 aydır</span></label>
+      <p class="law">Əsas: "Sosial sığorta haqqında" Qanun; Nazirlər Kabinetinin 30 yanvar 2026-cı il tarixli 31 nömrəli Qərarı (2 fevral 2026-dan). Müavinət stajdan asılı olmayaraq qazancın 100%-i həcmində ödənilir. Vergi Məcəlləsi 102.1.1: bu müavinət gəlir vergisindən azad deyil.</p>
+    </div>
+    <div class="res">
+      <div class="hero" aria-live="polite"><small>Xəstəlik vərəqəsi üzrə müavinət</small><b class="num" id="xVal">0,00 ₼</b><span id="xSub"></span></div>
+      <p class="warn" id="xWarn"></p>
+      <div class="cards">
+        <div><small>Orta gündəlik qazanc (OQM)</small><b class="num" id="xO"></b></div>
+        <div><small>Bölücü günlər (BTG)</small><b class="num" id="xB"></b></div>
+        <div><small>İşəgötürən ödəyir (ilk 14 gün)</small><b class="num" id="xE"></b></div>
+        <div><small>DSMF ödəyir (15-ci gündən)</small><b class="num" id="xF"></b></div>
+      </div>
+      <p class="note">Düstur: müavinət = xəstəlik günləri × OQM; OQM = ÜQM ÷ (4 rübün günləri − çıxılan günlər). Aylıq maksimum: 8 000 ₼ (minimum əmək pensiyasının 25 misli).</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-ezamiyyet" hidden>
+  <div class="grid">
+    <div class="form">
+      <div class="seg" role="group" aria-label="Ezamiyyət növü">
+        <button type="button" data-ez="d">Ölkə daxili</button>
+        <button type="button" data-ez="x">Xarici ölkə</button>
+      </div>
+      <div id="ezD" style="display:grid;gap:14px">
+        <label class="f">Getdiyi yer
+          <select class="sel" id="ezCity"></select>
+        </label>
+      </div>
+      <div id="ezX" hidden style="display:grid;gap:14px">
+        <label class="f">Ölkə<select class="sel" id="ezCountry"></select></label>
+        <label class="f" id="ezXCityWrap">Şəhər<select class="sel" id="ezXCity"></select></label>
+        <label class="f"><span id="ezRateLbl">Məzənnə</span>
+          <input type="number" id="ezRate" inputmode="decimal" min="0" step="0.0001">
+        </label>
+        <p class="hint" style="margin-top:-8px">Mərkəzi Bankın ezamiyyət tarixinə rəsmi məzənnəsini yazın.</p>
+      </div>
+      <label class="f">Ezamiyyət günlərinin sayı
+        <input type="number" id="ezDays" inputmode="numeric" min="0" step="1" value="3">
+      </label>
+      <label class="f">İşçi sayı
+        <input type="number" id="ezN" inputmode="numeric" min="1" step="1" value="1">
+      </label>
+      <p class="law">Əsas: Nazirlər Kabinetinin 25 yanvar 2008-ci il tarixli 14 nömrəli "Ezamiyyə xərclərinin normaları haqqında" Qərarı (4 aprel 2024-cü il tarixli 200 nömrəli Qərarla dəyişikliklərlə). 1 günlük normaya mehmanxana və gündəlik xərclər daxildir. Yol xərcləri ayrıca, sənədlə ödənilir.</p>
+    </div>
+    <div class="res">
+      <div class="hero" aria-live="polite"><small>Ezamiyyə xərci (norma üzrə)</small><b class="num" id="ezVal">0,00 ₼</b><span id="ezSub"></span></div>
+      <p class="warn" id="ezWarn"></p>
+      <div class="cards">
+        <div><small>1 günlük norma</small><b class="num" id="ezNorm"></b></div>
+        <div><small>Valyuta ilə cəmi</small><b class="num" id="ezCur"></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-iscixma" hidden>
+  <div class="grid">
+    <div class="form">
+      <label class="f">Son 12 ayda hesablanmış əmək haqqı, cəmi ₼
+        <input type="number" id="iq12" inputmode="decimal" min="0" step="0.01" value="12000">
+      </label>
+      <label class="f">Xitam əsası
+        <select class="sel" id="iBase">
+          <option value="ab">Müəssisənin ləğvi və ya ştat ixtisarı (ƏM 70 "a", "b")</option>
+          <option value="mil">Hərbi xidmətə çağırış</option>
+          <option value="death">İşçinin vəfatı (vərəsələrə)</option>
+          <option value="own">Öz arzusu və digər əsaslar</option>
+        </select>
+      </label>
+      <label class="f" id="iStajWrap">Bu işəgötürəndə əmək stajı, il
+        <input type="number" id="iStaj" inputmode="decimal" min="0" step="0.1" value="3">
+      </label>
+      <div>
+        <div class="seg" role="group" aria-label="Sektor">
+          <button type="button" data-sec="p">Özəl, qeyri-neft</button>
+          <button type="button" data-sec="s">Dövlət və neft-qaz</button>
+        </div>
+      </div>
+      <fieldset class="xtra">
+        <legend>İstifadə olunmamış məzuniyyət</legend>
+        <div id="lvRows"></div>
+        <button type="button" class="add" id="addLv">+ İş ili əlavə et</button>
+        <p class="hint">Hər iş ili üçün kompensasiya ayrıca hesablanır və hər birindən 200 ₼ güzəşt çıxılır. Kompensasiya ödəniş ayının əmək haqqına əlavə edilmir.</p>
+      </fieldset>
+      <p class="law">Əsas: Əmək Məcəlləsi 77-ci maddə (işdənçıxarma müavinəti), 139 və 177-ci maddələr; Vergi Məcəlləsi 102.1.6, 102.1.14.16; DVX-nin izahları (taxes.gov.az, 2026).</p>
+    </div>
+    <div class="res">
+      <div class="hero" aria-live="polite"><small>İşçiyə ödəniləcək (vergilərdən sonra)</small><b class="num" id="iVal">0,00 ₼</b><span id="iSub"></span></div>
+      <p class="warn" id="iWarn"></p>
+      <table><thead><tr><th>Ödəniş</th><th>Məbləğ</th></tr></thead><tbody id="iTb"></tbody></table>
+      <table><thead><tr><th>İşçidən tutulur</th><th>Məbləğ</th></tr></thead><tbody id="iTd"></tbody></table>
+      <p class="note" id="iNote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-sadelesdirilmis" hidden>
+  <div class="grid">
+    <div class="form">
+      <label class="f">Fəaliyyət növü
+        <select class="sel" id="sdAct">
+          <option value="g">Ümumi fəaliyyət — 2%</option>
+          <option value="i">İctimai iaşə (dövriyyə 200 000 ₼-dan çox) — 8%, POS 6%</option>
+          <option value="lo">Lotereya, mərc təşkilatçısı — 6%</option>
+          <option value="ls">Lotereya bileti satıcısı (komissiya) — 4%</option>
+        </select>
+      </label>
+      <div id="sdG" style="display:grid;gap:14px">
+        <label class="f"><span id="sdTLbl">Rüb ərzində dövriyyə (ümumi hasilat), ₼</span>
+          <input type="number" id="sdT" inputmode="decimal" min="0" step="0.01" value="50000">
+        </label>
+      </div>
+      <div id="sdI" hidden style="display:grid;gap:14px">
+        <label class="f">Nağd dövriyyə, ₼<input type="number" id="sdC" inputmode="decimal" min="0" step="0.01" value="10000"></label>
+        <label class="f">POS-terminal ilə nağdsız dövriyyə, ₼<input type="number" id="sdP" inputmode="decimal" min="0" step="0.01" value="40000"></label>
+        <label class="chk"><input type="checkbox" id="sdPos" checked><span>POS-terminal kassa aparatı ilə inteqrasiya olunub, RRN məlumatı vergi orqanına ötürülür<br><span class="hint">6% dərəcə yalnız bu şərtlə, 2026-cı il yanvarın 1-dən 3 il müddətinə tətbiq olunur.</span></span></label>
+      </div>
+      <p class="law">Əsas: Vergi Məcəlləsi 218–220-ci maddələr (sadələşdirilmiş vergi), 2026-cı il dəyişiklikləri. Bəyannamə rüb başa çatdıqdan sonrakı ayın 20-dək verilir.</p>
+      <fieldset class="xtra">
+        <legend>Hədd yoxlaması (son 12 ay)</legend>
+        <div class="two">
+          <label class="f sm">Nağd və digər, ₼<input type="number" id="thC" inputmode="decimal" min="0" step="0.01" value="150000"></label>
+          <label class="f sm">POS nağdsız, ₼<input type="number" id="thP" inputmode="decimal" min="0" step="0.01" value="80000"></label>
+        </div>
+        <p class="hint">Hədd hesablanarkən pərakəndə ticarət, iaşə və uçotda olmayan şəxslərə xidmət üzrə POS nağdsız dövriyyə 0,5 əmsalı ilə nəzərə alınır.</p>
+      </fieldset>
+    </div>
+    <div class="res">
+      <div class="hero" aria-live="polite"><small>Ödəniləcək sadələşdirilmiş vergi</small><b class="num" id="sdVal">0,00 ₼</b><span id="sdSub"></span></div>
+      <table><thead><tr><th>Hesablama</th><th>Məbləğ</th></tr></thead><tbody id="sdTb"></tbody></table>
+      <div class="note" id="thRes"></div>
+    </div>
+  </div>
+</section>
+
+  <div class="prbar"><button type="button" class="add" id="prBtn">Çap et / PDF</button><span class="hint" id="prHint">Çap pəncərəsində "PDF kimi saxla" seçə bilərsiniz.</span></div>
+<section class="view" id="v-avto" hidden>
+  <div class="grid">
+    <div class="form">
+      <div class="seg" role="group" aria-label="Mühərrik növü" style="grid-template-columns:repeat(4,1fr)">
+        <button type="button" data-fuel="b">Benzin</button>
+        <button type="button" data-fuel="d">Dizel</button>
+        <button type="button" data-fuel="h">Hibrid</button>
+        <button type="button" data-fuel="e">Elektrik</button>
+      </div>
+      <div class="two">
+        <label class="f">İstehsal ili<input type="number" id="avY" inputmode="numeric" min="1990" max="2027" step="1" value="2022"></label>
+        <label class="f" id="avCcW">Mühərrik həcmi, sm³<input type="number" id="avCc" inputmode="numeric" min="0" step="1" value="2000"></label>
+      </div>
+      <div class="seg" role="group" aria-label="Vəziyyəti">
+        <button type="button" data-new="1">Yeni (istismarda olmayıb)</button>
+        <button type="button" data-new="0">İstifadə olunmuş</button>
+      </div>
+      <div class="two">
+        <label class="f">Avtomobilin qiyməti<input type="number" id="avP" inputmode="decimal" min="0" step="0.01" value="15000"></label>
+        <label class="f">Valyuta<select class="sel" id="avCur"><option value="USD">USD</option><option value="EUR">EUR</option><option value="AZN">AZN</option></select></label>
+      </div>
+      <label class="f">Sərhədə qədər daşınma və sığorta xərci (eyni valyutada)<input type="number" id="avT" inputmode="decimal" min="0" step="0.01" value="1500"></label>
+      <div class="two">
+        <label class="f">1 USD = ₼<input type="number" id="avUsd" inputmode="decimal" min="0" step="0.0001" value="1.7"></label>
+        <label class="f">1 EUR = ₼<input type="number" id="avEur" inputmode="decimal" min="0" step="0.0001" value=""></label>
+      </div>
+      <label class="chk" id="avEvW"><input type="checkbox" id="avEvVat"><span>Elektrik avtomobil ƏDV-dən azaddır<br><span class="hint">2026-cı ildən güzəştin əhatəsi dəyişib — gömrük orqanında dəqiqləşdirin.</span></span></label>
+      <p class="law">Əsas: Vergi Məcəlləsi 190-cı maddə (aksiz, 2026 redaksiyası); Nazirlər Kabinetinin idxal gömrük rüsumlarının dərəcələri haqqında qərarları (elektrik avtomobillər üçün 11.11.2022 № 411); utilizasiya haqqı — Nazirlər Kabinetinin 31.01.2024 № 61 Qərarı; gömrük yığımları — 26.04.2016 № 168 Qərarı.</p>
+    </div>
+    <div class="res">
+      <div class="hero" aria-live="polite"><small>Gömrükdə ödəniləcək cəmi</small><b class="num" id="avVal">0,00 ₼</b><span id="avSub"></span></div>
+      <p class="warn" id="avWarn"></p>
+      <table><thead><tr><th>Ödəniş</th><th>Məbləğ</th></tr></thead><tbody id="avTb"></tbody></table>
+      <p class="note">Hesablama təxminidir. Gömrük orqanı dəyəri öz məlumat bazası ilə yoxlaya və fərqli gömrük dəyəri müəyyən edə bilər. Rəsmi hesab üçün DGK-nın kalkulyatoruna baxın.</p>
+    </div>
+  </div>
+</section>
+
+</div></main>
+<div class="bar" id="bar" aria-hidden="true"><span id="barLbl">Əlinizə çatan</span><b class="num" id="barVal"></b></div>
+
+<style>
+.foot{border-top:1px solid var(--ln);color:var(--mut);font-size:14px}
+.foot a{color:var(--ink)}
+.foot p{margin:0 0 8px;max-width:75ch}
+</style>
+<footer class="band foot"><div class="wrap">
+  <p>Hesablama məlumat xarakterlidir. Mənbə: Dövlət Vergi Xidmətinin 2026-cı il materialları — <a href="https://www.taxes.gov.az/az/post/4461">taxes.gov.az/az/post/4461</a>, <a href="https://taxes.gov.az/uploads/2026/flayer/1_12.pdf">qeyri-dövlət sektoru üçün flayer</a>, <a href="https://taxes.gov.az/uploads/2026/buklet/1_16.pdf">muzdlu iş üzrə buklet</a>.</p>
+  <p>Xəstəlik müavinəti: <a href="https://www.sosial.gov.az/az/sosial-sigorta-esasli-muavinetler/emek-qabiliyyetinin-muveqqeti-itirilmesine-gore-muavinet">sosial.gov.az</a>. Ezamiyyət normaları: <a href="https://nk.gov.az/uploads/doc/docs/660ea5d854313.pdf">Nazirlər Kabinetinin 200 nömrəli Qərarı</a>. Sadələşdirilmiş vergi: <a href="https://taxes.gov.az/uploads/2026/buklet/1_4.pdf">DVX bukleti, 2026</a>.</p>
+  <p>Avtomobil gömrüyü: aksiz — <a href="https://taxes.gov.az/uploads/2026/buklet/1_20.pdf">DVX bukleti, 2026</a>; utilizasiya — <a href="https://www.nk.gov.az/uploads/doc/docs/65ba27e5374a1.pdf">Nazirlər Kabinetinin 61 nömrəli Qərarı</a>; elektrik avtomobillər — <a href="https://customs.gov.az/az/faydali/xeberler/5153">customs.gov.az</a>.</p>
+  <p>Dövlət və neft-qaz sektoru üçün sosial sığorta 3% / 22%, tibbi sığorta 8000 ₼-dək 2%, işsizlikdən sığorta işçi və işəgötürən üçün 0,5% götürülüb.</p>
+  <p>Tərtibatçı: Səxavət Həsənov · <a href="mexfilik.html">Məxfilik siyasəti</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const r2=x=>Math.round((x+1e-9)*100)/100;
+const fmt=x=>{const v=r2(x),p=Math.abs(v).toFixed(2).split('.');return(v<0?'−':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+p[1]+' ₼'};
+const S={dir:'g',sec:'p',vat:'add'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('maas26')||'{}'))}catch(e){}
+const IDS=['cvMonth','cvNorm','avY','avCc','avP','avT','avUsd','avEur','iq12','iStaj','vamt','m12','mdays','hkP','ptP','viC','viP','viIn','xQ','xUTG','xCTG','xD','xMP','ezDays','ezN','sdT','sdC','sdP','thC','thP'],SEL=['ezCity','ezCountry','sdAct','iBase','avCur'],CHK=['main','hk','pt','xStaj','sdPos','avEvVat'];
+IDS.forEach(k=>{if(S[k]!=null)$(k).value=S[k]});
+if(!Array.isArray(S.rows))S.rows=[{n:'',v:'',t:'%',b:'n'}];
+if(+S.oth>0){S.rows.push({n:'Digər tutulma',v:S.oth,t:'m',b:'n'});delete S.oth}
+CHK.forEach(k=>{if(S[k]!=null)$(k).checked=S[k]});
+function save(){try{IDS.forEach(k=>S[k]=$(k).value);SEL.forEach(k=>S[k]=$(k).value);CHK.forEach(k=>S[k]=$(k).checked);localStorage.setItem('maas26',JSON.stringify(S))}catch(e){}}
+
+/* 2026 rates. g = monthly gross, p = private non-oil sector, main = main workplace */
+function calc(g,p,main,x){x=x||{};
+  const ex=main&&g<=2500?Math.min(g,200):0;
+  let gv,ds,dsE,its,itsE;
+  if(p){
+    gv=g<=2500?(g-ex)*.03:g<=8000?75+(g-2500)*.10:625+(g-8000)*.14;
+    ds=g<=200?g*.03:6+(g-200)*.10;
+    dsE=g<=200?g*.22:g<=8000?44+(g-200)*.15:1214+(g-8000)*.11;
+    its=g<=2500?g*.02:50+(g-2500)*.005;
+  }else{
+    gv=g<=2500?(g-ex)*.14:350+(g-2500)*.25;
+    ds=g*.03;dsE=g*.22;
+    its=g<=8000?g*.02:160+(g-8000)*.005;
+  }
+  itsE=its;const is=g*.005,isE=g*.005;
+  const emp=[['Gəlir vergisi',gv,p?(g<=2500?'3%'+(ex?', 200 ₼ azad':''):g<=8000?'75 ₼ + 2500 ₼-dən yuxarı hissənin 10%-i':'625 ₼ + 8000 ₼-dən yuxarı hissənin 14%-i'):(g<=2500?'14%'+(ex?', 200 ₼ azad':''):'350 ₼ + 2500 ₼-dən yuxarı hissənin 25%-i')],
+    ['Sosial sığorta (DSMF)',ds,p?(g<=200?'3%':'6 ₼ + 200 ₼-dən yuxarı hissənin 10%-i'):'3%'],
+    ['İşsizlikdən sığorta',is,'0,5%'],
+    ['İcbari tibbi sığorta',its,p?(g<=2500?'2%':'50 ₼ + 2500 ₼-dən yuxarı hissənin 0,5%-i'):(g<=8000?'2%':'160 ₼ + 8000 ₼-dən yuxarı hissənin 0,5%-i')]].map(a=>[a[0],r2(a[1]),a[2]]);
+  if(x.hk)emp.push(['Həmkarlar ittifaqı üzvlük haqqı',r2(g*x.hkP/100),x.hkP+'%']);
+  if(x.pt)emp.push(['Partiya üzvlük haqqı',r2(g*x.ptP/100),x.ptP+'%']);
+  const after=g-gv-ds-is-its;
+  (x.rows||[]).forEach(o=>{const v=Math.max(0,+o.v||0);if(!v)return;const nm=(o.n||'').trim()||'Digər tutulma';
+    if(o.t==='%')emp.push([nm,r2((o.b==='g'?g:after)*v/100),v+'% · '+(o.b==='g'?'hesablanmış maaşdan':'vergi və sığortalardan sonra qalan məbləğdən')]);
+    else emp.push([nm,r2(v),'sabit məbləğ']);});
+  const er=[['Sosial sığorta (DSMF)',dsE,p?(g<=200?'22%':g<=8000?'44 ₼ + 200 ₼-dən yuxarı hissənin 15%-i':'1214 ₼ + 8000 ₼-dən yuxarı hissənin 11%-i'):'22%'],
+    ['İşsizlikdən sığorta',isE,'0,5%'],['İcbari tibbi sığorta',itsE,p?(g<=2500?'2%':'50 ₼ + 2500 ₼-dən yuxarı hissənin 0,5%-i'):(g<=8000?'2%':'160 ₼ + 8000 ₼-dən yuxarı hissənin 0,5%-i')]].map(a=>[a[0],r2(a[1]),a[2]]);
+  const dE=emp.reduce((s,a)=>s+a[1],0),dR=er.reduce((s,a)=>s+a[1],0);
+  return{g,emp,er,dE:r2(dE),dR:r2(dR),net:r2(g-dE),cost:r2(g+dR)};
+}
+function fromNet(n,p,main,x){let lo=n,hi=n*4+50+((x&&x.rows)||[]).reduce((s,o)=>s+(o.t==='%'?0:+o.v||0),0)*2;for(let i=0;i<80;i++){const m=(lo+hi)/2;calc(m,p,main,x).net<n?lo=m:hi=m}return r2(hi)}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const row=a=>'<tr><td>'+esc(a[0])+'<span class="f">'+esc(a[2])+'</span></td><td class="num">'+fmt(a[1])+'</td></tr>';
+const COL={net:'#111',gv:'#ffe600',ds:'#8a8a84',oth:'#c4c4be'};
+
+function renderMaas(){
+  document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dir===S.dir));
+  document.querySelectorAll('[data-sec]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sec===S.sec));
+  $('amtLbl').textContent=S.dir==='g'?'Hesablanmış (gross) maaş, ₼':'Əlinizə çatan (net) maaş, ₼';
+  const v=Math.max(0,parseFloat($('amt').value)||0),p=S.sec==='p',main=$('main').checked;
+  const num=k=>Math.max(0,parseFloat($(k).value)||0),x={hk:$('hk').checked,hkP:num('hkP'),pt:$('pt').checked,ptP:num('ptP'),rows:S.rows};
+  const g=S.dir==='g'?v:fromNet(v,p,main,x),c=calc(g,p,main,x);
+  $('heroLbl').textContent=S.dir==='g'?'Əlinizə çatan':'Hesablanmalı maaş (gross)';
+  $('heroVal').textContent=fmt(S.dir==='g'?c.net:c.g);
+  $('heroSub').textContent='Tutulmalar: '+fmt(c.dE)+' · İşəgötürənin ümumi xərci: '+fmt(c.cost);
+  $('tEmp').innerHTML=c.emp.map(row).join('')+'<tr class="tot"><td>Cəmi tutulur</td><td class="num">'+fmt(c.dE)+'</td></tr><tr class="tot"><td>Əlinizə çatan</td><td class="num">'+fmt(c.net)+'</td></tr>';
+  $('tEr').innerHTML=c.er.map(row).join('')+'<tr class="tot"><td>Cəmi işəgötürən haqları</td><td class="num">'+fmt(c.dR)+'</td></tr><tr class="tot"><td>İşəgötürənin ümumi xərci</td><td class="num">'+fmt(c.cost)+'</td></tr>';
+  const parts=[['Əlinizə çatan',c.net,COL.net],['Gəlir vergisi',c.emp[0][1],COL.gv],['Sosial sığorta',c.emp[1][1],COL.ds],['Digər sığortalar',c.emp[2][1]+c.emp[3][1],COL.oth]];
+  const xs=c.emp.slice(4).reduce((s,a)=>s+a[1],0);if(xs>0)parts.push(['Əlavə tutulmalar',xs,'#e0e0da']);
+  const t=c.g||1;
+  $('split').innerHTML=parts.map(a=>'<i style="width:'+(a[1]/t*100)+'%;background:'+a[2]+'"></i>').join('');
+  $('legend').innerHTML=parts.map(a=>'<span><em style="background:'+a[2]+';outline:1px solid var(--ln)"></em>'+esc(a[0])+' '+(c.g?Math.round(a[1]/t*100):0)+'%</span>').join('');
+}
+function renderEdv(){
+  document.querySelectorAll('[data-vat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vat===S.vat));
+  $('vatSimple').hidden=S.vat==='iase';$('vatIase').hidden=S.vat!=='iase';
+  if(S.vat==='iase'){const n=k=>Math.max(0,parseFloat($(k).value)||0),C=n('viC'),P=n('viP'),I=n('viIn');
+    const before=(C+P)*.18-I,after=(C+P*.5)*.18-I;
+    $('vatHeroLbl').textContent='Büdcəyə ödəniləcək ƏDV';$('vatVal').textContent=fmt(after);
+    $('vatSub').textContent='Güzəştsiz olsaydı: '+fmt(before)+' · qənaət: '+fmt(before-after);
+    $('vc1l').textContent='ƏDV-yə cəlb edilən dövriyyə';$('vatNet').textContent=fmt(C+P*.5);
+    $('vc2l').textContent='Hesablanmış ƏDV (18%)';$('vatGross').textContent=fmt((C+P*.5)*.18);return}
+  $('vatHeroLbl').textContent='ƏDV məbləği';$('vatSub').textContent='';$('vc1l').textContent='ƏDV-siz';$('vc2l').textContent='ƏDV daxil';
+  const v=Math.max(0,parseFloat($('vamt').value)||0);
+  $('vatLbl').textContent=S.vat==='add'?'ƏDV-siz məbləğ, ₼':'ƏDV daxil məbləğ, ₼';
+  const net=S.vat==='add'?v:v/1.18,vat=S.vat==='add'?v*.18:v*18/118;
+  $('vatVal').textContent=fmt(vat);$('vatNet').textContent=fmt(net);$('vatGross').textContent=fmt(net+vat);
+}
+function renderMez(){
+  const t=Math.max(0,parseFloat($('m12').value)||0),d=Math.max(0,parseFloat($('mdays').value)||0);
+  const am=t/12,ad=am/30.4;
+  $('mAvgM').textContent=fmt(am);$('mAvgD').textContent=fmt(ad);$('mVal').textContent=fmt(ad*d);
+  $('mSub').textContent=d+' gün × '+fmt(ad);
+}
+
+/* ---------- Xəstəlik vərəqəsi ---------- */
+function renderXes(){
+  const n=k=>Math.max(0,parseFloat($(k).value)||0);
+  const Q=n('xQ'),U=n('xUTG')||365,C=n('xCTG'),D=Math.floor(n('xD')),MP=n('xMP'),ok=$('xStaj').checked;
+  const B=Math.max(1,U-C);let O=Q/B;const cap=25*MP,capD=cap*12/365;let w='';
+  if(MP>0&&O>capD){O=capD;w='Orta qazanc aylıq maksimumu ('+fmt(cap)+') keçir — müavinət maksimuma görə məhdudlaşdırıldı.'}
+  if(!ok){w='Sosial sığorta stajı 6 aydan az olduqda müavinət ödənilmir.'}
+  const tot=ok?O*D:0,e=ok?O*Math.min(14,D):0,f=tot-e;
+  $('xVal').textContent=fmt(tot);$('xSub').textContent=D+' gün × '+fmt(O);$('xWarn').textContent=w;
+  $('xO').textContent=fmt(O);$('xB').textContent=B+' gün';$('xE').textContent=fmt(e);$('xF').textContent=fmt(f);
+}
+/* ---------- Ezamiyyət ---------- */
+const DOM=[['Bakı',125],['Naxçıvan',100],['Gəncə və Sumqayıt',95],['Digər şəhərlər, rayon mərkəzləri, qəsəbə və kəndlər',90]];
+const CUR={U:['ABŞ dolları','USD',1.7],E:['avro','EUR',null],G:['funt sterlinqi','GBP',null],J:['Yapon iyeni','JPY',null]};
+const FOR=`Rusiya Federasiyası|U|170|Moskva və Sankt-Peterburq:260
+Tacikistan|U|140|Düşənbə:165
+Özbəkistan|U|140|Daşkənd:180
+Belarus|U|140|Minsk:180
+Ukrayna|U|160|Kiyev:210
+Moldova|U|150|Kişineu:150
+Qazaxıstan|U|150|Almatı və Astana:200
+Qırğızıstan|U|130|Bişkek:160
+Gürcüstan|U|155|Tbilisi:200
+Türkmənistan|U|125|Aşqabad:150
+Latviya|E|150|Riqa:180
+Litva|E|150|Vilnüs:180
+Estoniya|E|150|Tallin:180
+Böyük Britaniya|G|250|London:280
+Lixtenşteyn|E|250
+Avstriya|E|250
+Almaniya|E|250
+Belçika|E|250
+İrlandiya|E|250
+Monako|E|250
+Norveç|E|280
+Niderland|E|270
+San-Marino|E|240
+Fransa|E|250|Paris:300
+Türkiyə|E|180|Ankara:200;İstanbul:220
+İtaliya|E|250
+Xorvatiya|E|250
+Bosniya və Herseqovina|E|200
+Danimarka|E|250
+İsveçrə|E|310|Bern, Cenevrə və Sürix:330
+Lüksemburq|E|290
+Makedoniya|E|190
+Kipr|E|200
+Macarıstan|E|200
+Malta|E|230
+Portuqaliya|E|250
+Slovakiya|E|200
+Finlandiya|E|250
+Çexiya|E|200
+Serbiya|E|200
+Monteneqro|E|200
+Andorra|E|200
+Albaniya|E|180
+Yunanıstan|E|230
+İslandiya|E|250
+İspaniya|E|260
+Polşa|E|220
+İsveç|E|300
+Bolqarıstan|E|185
+Rumıniya|E|220
+Sloveniya|E|220
+ABŞ|U|350|Nyu-York:450
+Argentina|U|220
+Braziliya|U|250
+Kanada|U|300
+Meksika|U|220
+Amerika qitəsi üzrə digər ölkələr|U|200
+Bəhreyn|U|220
+Səudiyyə Ərəbistanı|U|250
+Birləşmiş Ərəb Əmirlikləri|U|280
+İordaniya|U|180
+İran|U|160
+Qətər|U|250
+Küveyt|U|220
+Oman|U|220
+Suriya|U|200
+İraq|U|190
+İsrail|U|250
+Fələstin|U|200
+Livan|U|200
+Liviya|U|200
+Bruney|U|190
+Yəmən|U|190
+Əlcəzair|U|190
+Mərakeş|U|200
+Misir|U|220
+Tunis|U|180
+Seneqal|U|200
+Cənubi Afrika Respublikası|U|200
+Afrika qitəsi üzrə digər ölkələr|U|180
+Çin Xalq Respublikası|U|250
+Sinqapur|U|320
+Tailand|U|220
+Malayziya|U|220
+Şri-Lanka|U|180
+Hindistan|U|180
+Nepal|U|180
+Banqladeş|U|170
+Pakistan|U|200
+Butan|U|145
+Myanma|U|155
+Monqolustan|U|180
+Laos|U|170
+Vyetnam|U|180
+İndoneziya|U|220
+Əfqanıstan|U|180
+Kamboca|U|180
+Mali|U|200
+Maldiv adaları|U|200
+Hibraltar|E|180
+Koreya Xalq Demokratik Respublikası|U|230
+Koreya Respublikası|U|250
+Yaponiya|J|40000
+Filippin|U|220
+Yeni Zelandiya|U|250
+Avstraliya və Okeaniya|U|270`.split('\n').map(l=>{const p=l.split('|');return{n:p[0],c:p[1],v:+p[2],cities:(p[3]||'').split(';').filter(Boolean).map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}});
+$('ezCity').innerHTML=DOM.map((d,i)=>'<option value="'+i+'">'+esc(d[0])+' — '+d[1]+' ₼</option>').join('');
+$('ezCountry').innerHTML=FOR.map((c,i)=>'<option value="'+i+'">'+esc(c.n)+'</option>').join('');
+const fmtC=(x,c)=>{const v=Math.round(x*100)/100,p=v.toFixed(c==='J'?0:2).split('.');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(p[1]?','+p[1]:'')+' '+CUR[c][1]};
+function ezCities(){const c=FOR[+$('ezCountry').value]||FOR[0];
+  $('ezXCity').innerHTML='<option value="-1">Ölkə üzrə — '+c.v+' '+CUR[c.c][1]+'</option>'+c.cities.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+' — '+x[1]+' '+CUR[c.c][1]+'</option>').join('');
+  $('ezXCityWrap').hidden=!c.cities.length;
+  const k='rate'+c.c;$('ezRate').value=S[k]!=null?S[k]:(CUR[c.c][2]??'');
+  $('ezRateLbl').textContent='1 '+CUR[c.c][1]+' = ? ₼';}
+function renderEz(){
+  S.ez=S.ez||'d';
+  document.querySelectorAll('[data-ez]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ez===S.ez));
+  $('ezD').hidden=S.ez!=='d';$('ezX').hidden=S.ez!=='x';
+  const d=Math.max(0,Math.floor(parseFloat($('ezDays').value)||0)),nn=Math.max(1,Math.floor(parseFloat($('ezN').value)||1));let w='';
+  if(S.ez==='d'){const c=DOM[+$('ezCity').value]||DOM[0];const t=c[1]*d*nn;
+    $('ezVal').textContent=fmt(t);$('ezSub').textContent=d+' gün × '+c[1]+' ₼'+(nn>1?' × '+nn+' işçi':'');$('ezNorm').textContent=fmt(c[1]);$('ezCur').textContent='—';}
+  else{const c=FOR[+$('ezCountry').value]||FOR[0],ci=+$('ezXCity').value,norm=ci>=0&&c.cities[ci]?c.cities[ci][1]:c.v,tc=norm*d*nn,rate=parseFloat($('ezRate').value);
+    S['rate'+c.c]=$('ezRate').value;
+    $('ezNorm').textContent=fmtC(norm,c.c);$('ezCur').textContent=fmtC(tc,c.c);
+    if(rate>0){$('ezVal').textContent=fmt(tc*rate);$('ezSub').textContent=d+' gün × '+fmtC(norm,c.c)+(nn>1?' × '+nn+' işçi':'')+' × '+rate+' ₼';}
+    else{$('ezVal').textContent=fmtC(tc,c.c);$('ezSub').textContent='Manatla görmək üçün məzənnəni yazın';}}
+  $('ezWarn').textContent=w;
+}
+/* ---------- Sadələşdirilmiş vergi ---------- */
+function renderSad(){
+  const n=k=>Math.max(0,parseFloat($(k).value)||0),a=$('sdAct').value;
+  $('sdG').hidden=a==='i';$('sdI').hidden=a!=='i';
+  $('sdTLbl').textContent=a==='ls'?'Rüb ərzində komissiya (mükafat) məbləği, ₼':a==='lo'?'Rüb ərzində bilet satışından daxilolma, ₼':'Rüb ərzində dövriyyə (ümumi hasilat), ₼';
+  let rows=[],tax=0;
+  if(a==='i'){const C=n('sdC'),P=n('sdP'),pr=$('sdPos').checked?.06:.08;
+    rows.push(['Nağd dövriyyə × 8%',C*.08],['POS nağdsız dövriyyə × '+(pr*100)+'%',P*pr]);tax=C*.08+P*pr;
+    if($('sdPos').checked)rows.push(['Güzəştin həcmi (8% ilə müqayisədə)',P*.02]);}
+  else{const T=n('sdT'),rt={g:.02,lo:.06,ls:.04}[a];rows.push(['Dövriyyə × '+(rt*100)+'%',T*rt]);tax=T*rt;}
+  $('sdVal').textContent=fmt(tax);$('sdSub').textContent=a==='i'?'İctimai iaşə':{g:'Ümumi fəaliyyət, 2%',lo:'Lotereya, mərc — 6%',ls:'Lotereya satıcısı — 4%'}[a];
+  $('sdTb').innerHTML=rows.map(x=>'<tr><td>'+esc(x[0])+'</td><td class="num">'+fmt(x[1])+'</td></tr>').join('')+'<tr class="tot"><td>Cəmi vergi</td><td class="num">'+fmt(tax)+'</td></tr>';
+  const tc=n('thC'),tp=n('thP'),t=tc+tp*.5,over=t>200000;
+  $('thRes').innerHTML='<b>Hədd üçün nəzərə alınan dövriyyə: '+esc(fmt(t))+'</b><br>'+esc(fmt(tc))+' + '+esc(fmt(tp))+' × 0,5. '+(over?'200 000 ₼ həddini keçir: ƏDV ödəyicisi kimi qeydiyyat tələb olunur (iaşə 8% rejimini seçə bilər).':'200 000 ₼ həddini keçmir: sadələşdirilmiş vergi ödəyicisi qala bilər.');
+}
+
+/* ---------- İşdən çıxma ---------- */
+if(!Array.isArray(S.lv))S.lv=[{y:'2025–2026',d:'14'}];
+function drawLv(){$('lvRows').innerHTML=S.lv.map((o,i)=>'<div class="row" data-i="'+i+'"><input type="text" data-k="y" placeholder="İş ili, məs. 2025–2026" aria-label="İş ili" value="'+esc(o.y||'')+'"><button type="button" class="del" aria-label="Sil">×</button><div class="opts"><input type="number" data-k="d" inputmode="decimal" min="0" step="1" style="width:110px" aria-label="İstifadə olunmamış günlər" value="'+esc(o.d??'')+'"><span class="hint" style="align-self:center">təqvim günü</span></div></div>').join('')}
+$('lvRows').addEventListener('input',e=>{const el=e.target.closest('[data-k]'),rw=e.target.closest('.row');if(!el||!rw)return;S.lv[+rw.dataset.i][el.dataset.k]=el.value;all()});
+$('lvRows').addEventListener('click',e=>{const b=e.target.closest('.del'),rw=e.target.closest('.row');if(!b||!rw)return;S.lv.splice(+rw.dataset.i,1);drawLv();all()});
+$('addLv').onclick=()=>{S.lv.push({y:'',d:''});drawLv();all()};
+function renderIsc(){
+  const n=k=>Math.max(0,parseFloat($(k).value)||0),q=n('iq12'),st=n('iStaj'),base=$('iBase').value,p=S.sec==='p';
+  const am=q/12,ad=am/30.4;$('iStajWrap').hidden=base!=='ab';
+  let pay=[],ded=[],net=0,w='',note='';
+  // severance / benefit
+  let sev=0,sevL='',sevGV=0,sevDS=0;
+  if(base==='ab'){const k=st<1?1:st<5?1.4:st<10?1.7:2;sev=am*k;sevL='İşdənçıxarma müavinəti (orta aylıq × '+String(k).replace('.',',')+')';
+    sevGV=calc(sev,p,false).emp[0][1];note='Ləğv və ştat ixtisarında müavinətdən sosial, işsizlik və tibbi sığorta haqları tutulmur. Staja görə məbləğ "azı" kimi müəyyən edilib — müqavilədə daha çox nəzərdə tutula bilər.';
+    w='Müavinətdən gəlir vergisi ümumi qaydada (200 ₼ güzəştsiz) təxmini hesablanıb — dəqiqləşdirin.';}
+  else if(base==='mil'){sev=am*3;sevL='Hərbi xidmətə çağırışa görə müavinət (azı 3 aylıq)';const c=calc(sev,p,false);sevDS=c.emp[1][1];
+    note='Gəlir vergisindən azaddır (VM 102.1.14.16). Əmək haqqı sayılmadığı üçün işsizlik və tibbi sığorta tutulmur, sosial sığorta haqqı tutulur.';}
+  else if(base==='death'){sev=am*3;sevL='Vəfatla əlaqədar müavinət (azı 3 aylıq)';sevGV=calc(sev,p,false).emp[0][1];
+    note='Vərəsələrə ödənilir. DVX izahına görə gəlir vergisi ümumi qaydada tutulur.';}
+  if(sev){pay.push([sevL,sev]);if(sevGV)ded.push(['Gəlir vergisi (müavinət üzrə)',sevGV]);if(sevDS)ded.push(['Sosial sığorta (müavinət üzrə)',sevDS]);}
+  // unused leave per work year
+  let comp=0;
+  S.lv.forEach(o=>{const d=Math.max(0,+o.d||0);if(!d)return;const c=ad*d,x=calc(c,p,$('main').checked);comp+=c;
+    pay.push(['Məzuniyyət kompensasiyası '+(o.y||'')+' ('+d+' gün)',c]);
+    ded.push(['Tutulmalar — '+(o.y||'iş ili'),x.dE]);});
+  const g=pay.reduce((s,a)=>s+a[1],0),dd=ded.reduce((s,a)=>s+a[1],0);net=g-dd;
+  $('iVal').textContent=fmt(net);$('iSub').textContent='Hesablanıb: '+fmt(g)+' · tutulur: '+fmt(dd)+' · orta gündəlik: '+fmt(ad);
+  $('iTb').innerHTML=(pay.length?pay.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="num">'+fmt(a[1])+'</td></tr>').join(''):'<tr><td>Ödəniş yoxdur</td><td></td></tr>')+'<tr class="tot"><td>Cəmi hesablanmış</td><td class="num">'+fmt(g)+'</td></tr>';
+  $('iTd').innerHTML=ded.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="num">'+fmt(a[1])+'</td></tr>').join('')+'<tr class="tot"><td>Cəmi tutulur</td><td class="num">'+fmt(dd)+'</td></tr>';
+  $('iWarn').textContent=w;$('iNote').textContent=note||'Öz arzusu ilə çıxanda yalnız istifadə olunmamış məzuniyyətə görə kompensasiya ödənilir.';
+}
+/* ---------- Çap ---------- */
+const VN={cedvel:'Əmək haqqı cədvəli',avto:'Avtomobil gömrüyü',maas:'Maaş',mezuniyyet:'Məzuniyyət',xestelik:'Xəstəlik vərəqəsi',ezamiyyet:'Ezamiyyət',iscixma:'İşdən çıxma',edv:'ƏDV',sadelesdirilmis:'Sadələşdirilmiş vergi'};
+let printed=false;window.addEventListener('beforeprint',()=>{printed=true});
+$('prBtn').onclick=()=>{const v=views.find(x=>!$('v-'+x).hidden)||'maas',d=new Date();
+  $('prView').textContent=VN[v];$('prDate').textContent=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+  printed=false;try{window.print()}catch(e){}
+  setTimeout(()=>{if(!printed)$('prHint').textContent='Bu önizləmədə çap bağlıdır. Tətbiqdə və ya brauzerdə açanda işləyəcək.'},600)};
+
+/* ---------- Avtomobil gömrüyü ---------- */
+function aksiz(cc,old3){if(cc<=2000)return cc*.3;if(cc<=3000)return 600+(cc-2000)*5;
+  if(cc<=4000)return 5600+(cc-3000)*(old3?15:13);if(cc<=5000)return (old3?20600:18600)+(cc-4000)*(old3?40:35);return (old3?60600:53600)+(cc-5000)*(old3?80:70)}
+function yigim(v){return v<=1000?15:v<=10000?60:v<=50000?120:v<=100000?200:v<=500000?300:v<=1000000?600:1000}
+function renderAvto(){
+  S.fuel=S.fuel||'b';if(S.anew==null)S.anew='0';
+  document.querySelectorAll('[data-fuel]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fuel===S.fuel));
+  document.querySelectorAll('[data-new]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.new===S.anew));
+  const n=k=>Math.max(0,parseFloat($(k).value)||0),f=S.fuel,ev=f==='e';
+  $('avCcW').hidden=ev;$('avEvW').hidden=!ev;
+  const yr=Math.floor(n('avY')),age=new Date().getFullYear()-yr,cc=ev?0:Math.floor(n('avCc')),cur=$('avCur').value;
+  const rate=cur==='AZN'?1:cur==='USD'?n('avUsd'):n('avEur'),usd=n('avUsd');let w=[];
+  if(!(rate>0))w.push('Seçdiyiniz valyutanın məzənnəsini yazın.');
+  const cv=(n('avP')+n('avT'))*rate;
+  // import duty
+  let duty,dL;
+  if(ev){if(age<=3){duty=0;dL='İdxal rüsumu (elektrik, 3 ilədək — 0%)'}else{duty=cv*.15;dL='İdxal rüsumu (elektrik — 15%)'}}
+  else{const nw=S.anew==='1',k=cc<=1500?(nw?.4:.7):(nw?.7:1.2);duty=cc*k*usd;dL='İdxal rüsumu ('+cc+' sm³ × '+String(k).replace('.',',')+' USD)';}
+  // excise
+  let ak=0,aL='Aksiz';
+  if(!ev){ak=aksiz(cc,age>3);aL='Aksiz (VM 190)';if(age>7){const c=f==='d'?2:1.5;ak*=c;aL+=' × '+String(c).replace('.',',')+' (7 ildən köhnə)'}}
+  const vat=ev&&$('avEvVat').checked?0:(cv+duty+ak)*.18;
+  const ut=age>=7?700:age>=4?400:0,yg=yigim(cv);
+  const rows=[['Gömrük dəyəri (qiymət + daşınma)',cv,1],[dL,duty],[aL,ak],['ƏDV 18% (dəyər + rüsum + aksiz)',vat],['Utilizasiya haqqı'+(ut?(age>=7?' (7 il və çox)':' (4–7 il)'):' (4 ildən az — yoxdur)'),ut],['Gömrük yığımı',yg]];
+  const tot=duty+ak+vat+ut+yg;
+  $('avVal').textContent=fmt(tot);$('avSub').textContent='Avtomobilin yaşı: '+age+' il · maşın + gömrük: '+fmt(cv+tot);
+  $('avTb').innerHTML=rows.map(a=>'<tr'+(a[2]?' style="color:var(--mut)"':'')+'><td>'+esc(a[0])+'</td><td class="num">'+fmt(a[1])+'</td></tr>').join('')+'<tr class="tot"><td>Cəmi gömrük ödənişləri</td><td class="num">'+fmt(tot)+'</td></tr>';
+  if(age<0)w.push('İstehsal ili gələcək ildir.');
+  if(S.anew==='1'&&age>1)w.push('İstehsalından '+age+' il keçən avtomobil adətən "yeni" sayılmır — vəziyyəti yoxlayın.');
+  $('avWarn').textContent=w.join(' ');
+}
+
+/* ---------- Əmək haqqı cədvəli ---------- */
+if(!Array.isArray(S.emp))S.emp=[{n:'Məmmədov Əli',s:'1500',d:'',b:'',o:'',m:true},{n:'Həsənova Leyla',s:'900',d:'',b:'100',o:'',m:true},{n:'Quliyev Rauf',s:'3200',d:'',b:'',o:'',m:true}];
+function drawEmp(){$('empRows').innerHTML=S.emp.map((o,i)=>'<div class="erow" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'
+ +'<label class="nm">Ad, soyad<input type="text" data-k="n" value="'+esc(o.n||'')+'"></label>'
+ +'<label>Vəzifə maaşı, ₼<input type="number" data-k="s" inputmode="decimal" min="0" step="0.01" value="'+esc(o.s??'')+'"></label>'
+ +'<label>İşlənmiş gün<input type="number" data-k="d" inputmode="numeric" min="0" step="1" placeholder="norma" value="'+esc(o.d??'')+'"></label>'
+ +'<label>Əlavə ödəniş, ₼<input type="number" data-k="b" inputmode="decimal" min="0" step="0.01" value="'+esc(o.b??'')+'"></label>'
+ +'<label>Digər tutulma, ₼<input type="number" data-k="o" inputmode="decimal" min="0" step="0.01" value="'+esc(o.o??'')+'"></label>'
+ +'<label class="mn"><input type="checkbox" data-k="m"'+(o.m!==false?' checked':'')+'> Əsas iş yeri</label>'
+ +'<button type="button" class="del" aria-label="İşçini sil">×</button></div>').join('')}
+$('empRows').addEventListener('input',e=>{const el=e.target.closest('[data-k]'),rw=e.target.closest('.erow');if(!el||!rw)return;S.emp[+rw.dataset.i][el.dataset.k]=el.type==='checkbox'?el.checked:el.value;all()});
+$('empRows').addEventListener('click',e=>{const b=e.target.closest('.del'),rw=e.target.closest('.erow');if(!b||!rw)return;S.emp.splice(+rw.dataset.i,1);drawEmp();all()});
+$('addEmp').onclick=()=>{S.emp.push({n:'',s:'',d:'',b:'',o:'',m:true});drawEmp();all();const t=$('empRows').querySelectorAll('input[type=text]');t[t.length-1]?.focus()};
+const CVH=['№','Ad, soyad','Vəzifə maaşı','İşl. gün','Hesablanmış','Gəlir vergisi','DSMF (işçi)','İşsizlik (işçi)','Tibbi sığ. (işçi)','Digər tutulma','Ödəniləcək','DSMF (işəgötürən)','İşsizlik (işəgötürən)','Tibbi sığ. (işəgötürən)','Ümumi xərc'];
+function cvData(){
+  const nm=Math.max(1,parseFloat($('cvNorm').value)||1),p=S.sec==='p',rows=[],T=new Array(CVH.length).fill(0);
+  S.emp.forEach((o,i)=>{const sal=Math.max(0,+o.s||0),d=o.d===''||o.d==null?nm:Math.max(0,+o.d||0),g=r2(sal*d/nm+Math.max(0,+o.b||0));
+    const c=calc(g,p,o.m!==false),oth=Math.max(0,+o.o||0),e=c.emp,er=c.er;
+    const row=[i+1,o.n||'',sal,d,g,e[0][1],e[1][1],e[2][1],e[3][1],oth,r2(c.net-oth),er[0][1],er[1][1],er[2][1],c.cost];
+    rows.push(row);for(let k=2;k<row.length;k++)if(k!==3)T[k]+=row[k];});
+  return{rows,T};
+}
+const n2=x=>r2(x).toFixed(2);
+function renderCv(){
+  const {rows,T}=cvData();
+  $('cvVal').textContent=fmt(T[10]);$('cvSub').textContent=rows.length+' işçi · hesablanmış: '+fmt(T[4])+' · işəgötürənin ümumi xərci: '+fmt(T[14]);
+  $('cvGV').textContent=fmt(T[5]);$('cvDS').textContent=fmt(T[6]+T[11]);$('cvIS').textContent=fmt(T[7]+T[12]);$('cvTS').textContent=fmt(T[8]+T[13]);
+  const cell=(v,k)=>k<2||k===3?esc(String(v)):fmt(v).replace(' ₼','');
+  $('cvTable').innerHTML='<thead><tr>'+CVH.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'
+   +rows.map(r=>'<tr>'+r.map((v,k)=>'<td'+(k>=2&&k!==3?' class="num"':'')+'>'+cell(v,k)+'</td>').join('')+'</tr>').join('')
+   +'<tr class="tot"><td></td><td>Cəmi</td>'+T.slice(2).map((v,k)=>'<td class="num">'+(k===1?'':fmt(v).replace(' ₼',''))+'</td>').join('')+'</tr></tbody>';
+}
+function cvText(sep){const {rows,T}=cvData(),q=v=>sep!=='\t'&&(v.includes(sep)||/["\n]/.test(v))?'"'+v.replace(/"/g,'""')+'"':v;
+  const fx=(v,k)=>k<2||k===3?String(v):(sep===','?n2(v):n2(v).replace('.',','));
+  const head=['Əmək haqqı cədvəli'+($('cvMonth').value?' — '+$('cvMonth').value:''),'Sektor: '+(S.sec==='p'?'özəl, qeyri-neft':'dövlət, neft-qaz')];
+  return [head.map(q).join(sep),CVH.map(q).join(sep)].concat(rows.map(r=>r.map((v,k)=>q(fx(v,k))).join(sep)),[['','Cəmi'].concat(T.slice(2).map((v,k)=>k===1?'':fx(v,9))).map(q).join(sep)]).join('\r\n');}
+$('cpEmp').onclick=()=>{const t=cvText('\t');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('cvMsg').textContent='Kopyalandı — Excel-də yapışdırın (Ctrl+V).'}).catch(()=>{$('cvMsg').textContent='Kopyalamaq alınmadı. Cədvəli seçib Ctrl+C edin.'})};
+/* In Claude's viewer files go through the downloads capability; in the installed app a plain blob link works */
+let DL=null,inClaude=!!(window.claude&&typeof window.claude.use==='function');
+if(inClaude)window.claude.use('downloads').then(d=>{DL=d;if(!d)$('csvEmp').hidden=true}).catch(()=>{$('csvEmp').hidden=true});
+$('csvEmp').onclick=()=>{const name='Emek haqqi cedveli'+($('cvMonth').value?' '+$('cvMonth').value.replace(/[^\p{L}\p{N} _-]/gu,''):'')+'.csv',data='\ufeff'+cvText(';');
+  if(DL){DL.save({filename:name,data}).then(()=>{$('cvMsg').textContent='Fayl saxlanıldı.'}).catch(e=>{$('cvMsg').textContent=e&&e.code==='declined'?'Yükləmə ləğv edildi.':'Yükləmə alınmadı. "Kopyala" düyməsindən istifadə edin.'});return}
+  if(inClaude){$('cvMsg').textContent='Yükləmə hazırlanır, bir az gözləyin və yenidən basın.';return}
+  try{const b=new Blob([data],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();$('cvMsg').textContent='Fayl yüklənir.'}
+  catch(e){$('cvMsg').textContent='Yükləmə alınmadı. "Kopyala" düyməsindən istifadə edin.'}};
+function all(){renderCv();renderAvto();renderMaas();renderEdv();renderMez();renderXes();renderEz();renderSad();renderIsc();save()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dir)S.dir=b.dataset.dir;else if(b.dataset.sec)S.sec=b.dataset.sec;else if(b.dataset.vat)S.vat=b.dataset.vat;else if(b.dataset.ez)S.ez=b.dataset.ez;else if(b.dataset.fuel)S.fuel=b.dataset.fuel;else if(b.dataset.new)S.anew=b.dataset.new;else return;all()});
+IDS.concat(CHK,SEL).forEach(k=>$(k).addEventListener('input',all));
+$('ezCountry').addEventListener('change',()=>{ezCities();all()});
+['ezRate','ezXCity'].forEach(k=>$(k).addEventListener('input',all));
+SEL.forEach(k=>{if(S[k]!=null&&k!=='ezCountry')$(k).value=S[k]});if(S.ezCountry!=null)$('ezCountry').value=S.ezCountry;ezCities();
+function drawRows(){
+  $('rows').innerHTML=S.rows.map((o,i)=>'<div class="row" data-i="'+i+'">'
+   +'<input type="text" data-k="n" placeholder="Adı, məs. aliment" aria-label="Tutulmanın adı" value="'+esc(o.n||'')+'">'
+   +'<button type="button" class="del" data-del="'+i+'" aria-label="Sil">×</button>'
+   +'<div class="opts"><input type="number" data-k="v" inputmode="decimal" min="0" step="0.01" aria-label="Məbləğ və ya faiz" style="width:110px" value="'+esc(o.v??'')+'">'
+   +'<div class="seg" role="group" aria-label="Növ"><button type="button" data-t="%" aria-pressed="'+(o.t==='%')+'">%</button><button type="button" data-t="m" aria-pressed="'+(o.t!=='%')+'">₼</button></div>'
+   +(o.t==='%'?'<select data-k="b" aria-label="Faiz hansı məbləğdən"><option value="n"'+(o.b!=='g'?' selected':'')+'>vergilərdən sonra qalandan</option><option value="g"'+(o.b==='g'?' selected':'')+'>hesablanmış maaşdan</option></select>':'')
+   +'</div></div>').join('');
+}
+$('rows').addEventListener('input',e=>{const el=e.target.closest('[data-k]'),rw=e.target.closest('.row');if(!el||!rw)return;S.rows[+rw.dataset.i][el.dataset.k]=el.value;all()});
+$('rows').addEventListener('click',e=>{const rw=e.target.closest('.row');if(!rw)return;const i=+rw.dataset.i,b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!=null)S.rows.splice(i,1);else if(b.dataset.t)S.rows[i].t=b.dataset.t;else return;drawRows();all()});
+$('addRow').onclick=()=>{S.rows.push({n:'',v:'',t:'%',b:'n'});drawRows();all();const t=$('rows').querySelectorAll('input[type=text]');t[t.length-1]?.focus()};
+drawRows();drawLv();drawEmp();
+
+const views=['cedvel','maas','mezuniyyet','xestelik','ezamiyyet','iscixma','edv','sadelesdirilmis','avto'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'maas';
+  views.forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));}
+window.addEventListener('hashchange',route);route();all();
+/* result bar on phones: mirrors the open view's result while it is off screen */
+function bar(){const h=document.querySelector('.view:not([hidden]) .hero');if(!h)return;const b=h.getBoundingClientRect();
+  $('barLbl').textContent=h.querySelector('small').textContent;$('barVal').textContent=h.querySelector('b').textContent;
+  $('bar').classList.toggle('on',b.bottom<0||b.top>innerHeight-60)}
+window.addEventListener('scroll',bar,{passive:true});window.addEventListener('resize',bar);window.addEventListener('hashchange',()=>setTimeout(bar,0));
+document.addEventListener('input',()=>setTimeout(bar,0));document.addEventListener('click',()=>setTimeout(bar,0));bar();
+}
+</script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
