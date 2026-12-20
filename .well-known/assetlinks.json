@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "az.sexavet.emekhaqqi",
+      "sha256_cert_fingerprints": [
+        "BD:6B:12:DE:AF:A6:F5:D7:F1:42:1B:9C:CB:A1:FD:75:70:88:7F:22:85:12:36:BE:12:1F:1F:70:77:C0:AA:61"
+      ]
+    }
+  }
+]
